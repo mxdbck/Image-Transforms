@@ -40,7 +40,7 @@ impl Matrix<c64> {
             );
         }
         result = result.transpose();
-        for row in 0..(result.width) {
+        for row in 0..(result.height) {
             recursive_fft_1d(
                 &result.data[((row * result.width) as usize)..(((row + 1) * result.width) as usize)].to_vec(),
                 &mut result.data[((row * result.width) as usize)..(((row + 1) * result.width) as usize)],
