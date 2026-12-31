@@ -2,6 +2,7 @@ use crate::matrix::Matrix;
 
 mod matrix;
 mod fft;
+mod spectrum;
 
 pub struct RawImage {
     pub r: Matrix<u8>,

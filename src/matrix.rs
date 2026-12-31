@@ -2,6 +2,7 @@ use std::ops::{Index, IndexMut};
 
 use num::complex::Complex64;
 
+#[derive(Clone)]
 pub struct Matrix<T> {
     pub data: Vec<T>,
     pub width: usize,
@@ -36,13 +37,17 @@ impl Matrix<Complex64> {
         return new_matrix;
     }
 
-    pub fn to_c64(&self) -> Matrix<Complex64> {
-        let new_data = self.data.iter().map(|x| *x as Complex64).collect();
+    pub fn to_c64(input: Vec<u8>, width: usize, height: usize) -> Matrix<Complex64> {
+        let new_data = input.iter().map(|x| Complex64 {re: *x as f64, im: 0.0}).collect();
         return Matrix {
             data: new_data,
-            width: self.width,
-            height: self.height,
+            width,
+            height,
         };
+    }
+
+    pub fn to_u8(&self) -> Vec<u8> {
+        return self.data.iter().map(|x| *&x.re.round() as u8).collect();
     }
 }
 
