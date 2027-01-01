@@ -29,6 +29,10 @@ pub fn recursive_fft_1d(input: &[Complex64], output: &mut [Complex64], stride: u
     return;
 }
 
+fn log_norm(scalar: Complex64) -> f64 {
+    unimplemented!()
+}
+
 impl Matrix<Complex64> {
     pub fn fft_2d(self: &Self, inverse: bool) -> Matrix<Complex64> {
         let output_data = vec![Complex64::ZERO; self.data.len()];
@@ -57,6 +61,20 @@ impl Matrix<Complex64> {
             );
         }
         return result.transpose();
+    }
+
+    pub fn fft_shift_2d(self: &Self) -> Matrix<Complex64> {
+        let mut shifted = self.clone();
+        for row in 0..shifted.height {
+            shifted.data[((row * shifted.width) as usize)..(((row + 1) * shifted.width) as usize)].rotate_right(shifted.width / 2);
+        }
+        shifted = shifted.transpose();
+        for row in 0..shifted.height {
+            shifted.data[((row * shifted.width) as usize)..(((row + 1) * shifted.width) as usize)].rotate_right(shifted.width / 2);
+        }
+        shifted = shifted.transpose();
+
+        return shifted;
     }
 }
 
@@ -88,9 +106,9 @@ mod tests {
     #[test]
     fn to_and_fro() {
         let input: Vec<u8> = [1, 6, 7, 8, 13, 6, 37, 8, 12, 6, 72, 82, 12, 6, 2, 82].iter().map(|a| *a as u8).collect();
-        let input_matrix = Matrix::to_c64(input, 4, 4);
+        let input_matrix = Matrix::to_c64(input.clone(), 4, 4);
         let dft_matrix = input_matrix.fft_2d(false);
         let output_vec = dft_matrix.fft_2d(true).to_u8();
-        println!("{:?}", output_vec);
+        assert!(output_vec == input);
     }
 }

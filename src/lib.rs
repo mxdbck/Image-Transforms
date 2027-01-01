@@ -4,6 +4,7 @@ mod matrix;
 mod fft;
 mod spectrum;
 
+#[derive(Clone)]
 pub struct RawImage {
     pub r: Matrix<u8>,
     pub g: Matrix<u8>,
