@@ -8,17 +8,18 @@ pub fn recursive_fft_1d(input: &[Complex64], output: &mut [Complex64], stride: u
     if N == 1 {
         output[0] = input[0];
     } else {
-        recursive_fft_1d(&input[0..input.len()], &mut output[0..(N/2)], 2 * stride, N / 2, false);
-        recursive_fft_1d(&input[stride..input.len()], &mut output[(N/2)..N], 2 * stride, N / 2, false);
+        recursive_fft_1d(&input[0..input.len()], &mut output[0..(N/2)], 2 * stride, N / 2, inverse);
+        recursive_fft_1d(&input[stride..input.len()], &mut output[(N/2)..N], 2 * stride, N / 2, inverse);
         for k in 0..(N / 2) {
             let p = output[k];
-            let power = Complex64::i() * (-2.0 * PI * (k as f64) / (N as f64));
+            let sign = if inverse { 1.0 } else { -1.0 };
+            let power = Complex64::i() * (sign * 2.0 * PI * (k as f64) / (N as f64));
             let q = power.exp() * output[k + N / 2];
             output[k] = p + q;
             output[k + N / 2] = p - q;
         }
     }
-    if inverse == true { // Can only happen in the root call of the recursion
+    if inverse && stride == 1 { // Can only happen in the root call of the recursion
         assert!(N == input.len()); // Sanity
         for i in 0..input.len() {
             output[i].re /= N as f64;
